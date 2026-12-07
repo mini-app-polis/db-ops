@@ -1,3 +1,17 @@
+## [1.10.14](https://github.com/mini-app-polis/db-ops/compare/v1.10.13...v1.10.14) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** bump miniapppolis-common-utils to 9.14.5 ([01b6447](https://github.com/mini-app-polis/db-ops/commit/01b6447bf83c838a12f6d1f0e5a74b3463893992))
+* **deps:** bump miniapppolis-common-utils to 9.15.0 ([b63bd77](https://github.com/mini-app-polis/db-ops/commit/b63bd77368f2f29b689bf2027255e2f7cfd5c433))
+* **deps:** bump miniapppolis-common-utils to 9.15.1 ([cb827dd](https://github.com/mini-app-polis/db-ops/commit/cb827ddeb44f2999f2c953a223f8dfdf66dcbade))
+* **deps:** bump miniapppolis-common-utils to 9.16.0 ([1fe155c](https://github.com/mini-app-polis/db-ops/commit/1fe155c376fc0bbf340196987d234ef7b951df81))
+* **deps:** bump miniapppolis-common-utils to 9.16.1 ([bb9b730](https://github.com/mini-app-polis/db-ops/commit/bb9b7303c496802e7874678b725eb45f9ac20d47))
+* **deps:** bump sentry-sdk from 2.75.0 to 3.0.1 in the majors group ([ee50c2d](https://github.com/mini-app-polis/db-ops/commit/ee50c2d2695dc9490d71014f893e860a7a4cadae))
+* **deps:** bump the minor-and-patch group with 2 updates ([b4d6ac8](https://github.com/mini-app-polis/db-ops/commit/b4d6ac8ea64997bc158b9125c8da915298772e54))
+* **deps:** patch vulnerable dependencies (filelock) ([7eb9308](https://github.com/mini-app-polis/db-ops/commit/7eb93081aa08639eb5e006b7f3731b76c90a192b))
+
 ## [1.10.13](https://github.com/mini-app-polis/db-ops/compare/v1.10.12...v1.10.13) (2026-12-02)
 
 
