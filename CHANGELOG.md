@@ -1,3 +1,11 @@
+## [1.10.15](https://github.com/mini-app-polis/db-ops/compare/v1.10.14...v1.10.15) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** bump miniapppolis-common-utils to 9.17.0 ([e220edb](https://github.com/mini-app-polis/db-ops/commit/e220edb9d078ab2e4bc9aa6e09b1d31ebf686727))
+* **deps:** bump miniapppolis-common-utils to 9.17.1 ([553867b](https://github.com/mini-app-polis/db-ops/commit/553867b6bf35c9cc1852ab282fdfce5d4a53edb3))
+
 ## [1.10.14](https://github.com/mini-app-polis/db-ops/compare/v1.10.13...v1.10.14) (2026-12-07)
 
 
