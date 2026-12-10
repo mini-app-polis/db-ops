@@ -169,9 +169,10 @@ outside production it logs that it would have and exits, and even with
 `DB_DRILL_ENABLED=true` it refuses any Railway environment but production.
 
 While a hand-run drill is going, **nothing protects it from a deploy**. The
-CI apply guard covers only the scheduled window (the 3rd, 09:00–10:59 UTC),
-and `main` deploys db-drill on push, so do not merge into `main` (a
-commons-update bump included) until the run has finished. If one is cut
+CI guards on the apply and the deploy cover only the scheduled window (the
+3rd, 09:00–10:59 UTC), and a release on `main` redeploys db-drill, so do not
+merge into `main` (a commons-update bump included) until the run has
+finished. If one is cut
 short anyway, clean up as above: each leftover fork's volume first, then
 the service.
 
@@ -355,8 +356,8 @@ uv run mypy src/
 
 Railway, `mini-app-polis ecosystem` project, **production environment only**
 — there is nothing for these services to do against the development
-databases. Each service builds the root `Dockerfile` from `main`, and all
-three are declared in [`.railway/railway.ts`](.railway/railway.ts) — Railway
+databases. Each service builds the root `Dockerfile` from the commit the
+pipeline uploads to it (below), and all three are declared in [`.railway/railway.ts`](.railway/railway.ts) — Railway
 Infrastructure as Code, a named partial (`db-ops`) that manages these three
 services and nothing else in the project:
 
@@ -385,16 +386,24 @@ deleted, if the pull request is labelled `allow-destroy`. The apply refuses to r
 because changing db-drill redeploys it, and a redeploy stops a running
 drill before its forks are torn down; re-run the job afterwards.
 
+The code is deployed by the canonical pipeline (`ci.yml`, profile
+`railway-cron`), never by Railway itself: the services have no source, so
+there is no branch for Railway to deploy from. A release on `main` is
+uploaded to each service in turn, db-drill first, and each must report its
+deployment healthy before the next; a push to `dev` deploys nothing, since
+there is no development environment. The deploy refuses to start in the
+same drill window as the apply; re-run the deploy job afterwards.
+
 The workflows authenticate with the `RAILWAY_TOKEN` repository secret: a
 Railway project token for the ecosystem project's production environment,
-which can plan and apply there and nowhere else.
+which can plan, apply and deploy there and nowhere else.
 
 Each service's variables are references to the environment's shared
 variables (`${{shared.NAME}}`), which Doppler `prd` keeps current; the file
 declares the names, never a value.
 
-`main` deploys to production on push; `dev` is where work lands first.
-Versioning is semantic-release from conventional commits.
+`dev` is where work lands first; a release on `main` is what reaches
+production. Versioning is semantic-release from conventional commits.
 
 ## Configuration
 

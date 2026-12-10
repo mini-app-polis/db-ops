@@ -5,6 +5,13 @@
 // request is labelled allow-destroy. Nothing is applied from a workstation.
 // Railway itself does not read this file when it deploys.
 //
+// The services have no source, neither a branch nor an image: the canonical
+// pipeline's deploy stage uploads the commit it built and tested to each
+// one, and Railway builds it from the Dockerfile. With no source Railway has
+// nothing to deploy on its own, so the services change only when the
+// pipeline deploys a release. No `source` is declared, so an apply leaves
+// each service's source as it is; it is disconnected on the dashboard.
+//
 // A named partial: the ecosystem project holds services from several
 // repositories, so this file manages only what it declares — db-poller,
 // db-backup and db-drill — and leaves every other service alone. Omitting
@@ -19,7 +26,7 @@
 // preserve(), so an apply keeps what the sync wrote, and the next apply
 // would remove one left out.
 
-import { defineRailway, github, preserve, project, service } from "railway/iac";
+import { defineRailway, preserve, project, service } from "railway/iac";
 
 export const partial = "db-ops";
 
@@ -40,11 +47,14 @@ export default defineRailway((ctx) => {
       ),
     );
 
-  // Every service: one image, built from the root Dockerfile on main
-  // (ADR-0002), one replica, run on its cron, never restarted — a failed
-  // run is retried by the next scheduled one (ADR-0001).
+  // The commit the service runs. The pipeline's deploy stage sets it at
+  // each deploy; it is not in Doppler.
+  const fromPipeline = { SOURCE_COMMIT: preserve() };
+
+  // Every service: one image, built from the root Dockerfile (ADR-0002),
+  // one replica, run on its cron, never restarted — a failed run is
+  // retried by the next scheduled one (ADR-0001).
   const cron = (module: string, cronSchedule: string) => ({
-    source: github("mini-app-polis/db-ops", { branch: "main" }),
     build: { builder: "DOCKERFILE" as const, dockerfilePath: "Dockerfile" },
     replicas: { [REGION]: 1 },
     deploy: {
@@ -78,6 +88,7 @@ export default defineRailway((ctx) => {
         "DB_POLLER_DATABASE_URL_DEEJAYTOOLS",
         "DB_POLLER_DATABASE_URL_KAIANOLEVINE",
       ),
+      ...fromPipeline,
     },
   });
 
@@ -94,6 +105,7 @@ export default defineRailway((ctx) => {
         "DB_BACKUP_DATABASE_URL_KAIANOLEVINE",
         "HEALTHCHECKS_URL_DB_BACKUP",
       ),
+      ...fromPipeline,
     },
   });
 
@@ -112,6 +124,7 @@ export default defineRailway((ctx) => {
         "DB_DRILL_DATABASE_URL_KAIANOLEVINE",
         "DB_DRILL_RAILWAY_TOKEN",
       ),
+      ...fromPipeline,
       // A project token cannot start a PITR restore.
       DB_DRILL_RAILWAY_TOKEN_KIND: "workspace",
     },
