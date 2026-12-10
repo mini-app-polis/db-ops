@@ -1,5 +1,15 @@
 name: CI
 
+# The canonical pipeline, from mini-app-polis/.github at its current major
+# (that repository's README, "The canonical pipeline"), with this
+# repository's inputs: railway-cron, one image run as the three Railway cron
+# services declared in .railway/railway.ts. Every stage is a job of this one
+# run: lint, unit, integration and security, build, then on main the release
+# and its deploy to production, verified. There is no development
+# environment, so a push to dev deploys nothing.
+#
+# The services' settings are Railway Infrastructure as Code, planned and
+# applied by railway-plan.yml and railway-apply.yml, not by this pipeline.
 on:
   push:
     branches: [main, dev]
@@ -8,56 +18,36 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  # Delegates to the fleet's shared security workflow: gitleaks over full
-  # history, the dependency audit against the resolved set, and semgrep.
-  security:
-    uses: mini-app-polis/.github/.github/workflows/security.yml@v3
-    with:
-      language: python
-      package-manager: uv
-
-  # Lock check, lint, format, typecheck and coverage, from the shared
-  # workflow so every cog's `test` stage is the same stage (CD-026).
-  test:
-    uses: mini-app-polis/.github/.github/workflows/python-test.yml@v3
-    with:
-      # The image's Python (Dockerfile, .python-version).
-      python-version: "3.14"
-      # TEST-006: coverage measured on every run, reported in the terminal.
-      pytest-args: "--cov=db_ops --cov-report=term-missing"
-      # TEST-012: typechecked against [tool.mypy].
-      typecheck: "uv run mypy src/"
-      # No terraform-dir: this repo owns no infrastructure (ecosystem-standards ADR-0010).
-
-  release:
-    name: Release
-    needs: [test, security]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  # The pipeline's stages ask for these, and GitHub checks a reusable
+  # workflow's permissions before any job's `if`; each stage is granted
+  # only its own.
+  pipeline:
     permissions:
       contents: write
       issues: write
       pull-requests: write
-    # VER-006: semantic-release and its plugins from the fleet's shared lockfile.
-    uses: mini-app-polis/.github/.github/workflows/release.yml@v3
-    # The release commit is authored as Kaiano rather than
-    # semantic-release-bot: Railway holds a deploy for approval when the
-    # commit's author isn't on the Railway team, and a bot can't be invited.
+      id-token: write
+      packages: write
+      statuses: write
+    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3
     with:
-      git-author-name: Kaiano Levine
-      git-author-email: kaiano.levine@gmail.com
-
-  # Conformance is graded on every push to main once CI passes, before the
-  # release (CD-031), so a promotion that cuts no release (docs or chore
-  # commits only) is graded too. Nothing waits for the answer: the job
-  # reports whether the request landed, never what was found.
-  evaluate:
-    needs: [test, security]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    uses: mini-app-polis/.github/.github/workflows/evaluate.yml@v3
-    secrets:
-      api-key: ${{ secrets.CI_VALIDATOR_API_KEY }}
+      profile: railway-cron
+      # The image's Python (Dockerfile, .python-version).
+      python-version: "3.14"
+      # TEST-006: coverage measured on every run, reported in the terminal,
+      # held to [tool.coverage.report] fail_under. The integration tests run
+      # the entry points in child processes, so they add no coverage.
+      unit-pytest-args: "--cov=db_ops --cov-report=term-missing"
+      # db-drill first: the blocked window is checked when the deploy
+      # starts, so the service it protects is deployed straight after.
+      railway-services: db-drill db-backup db-poller
+      # A deploy restarts a run in progress, and a drill cut short leaves
+      # its forks behind (README). The window covers db-drill's cron in
+      # .railway/railway.ts, as railway-apply.yml's blocked-window does.
+      railway-blocked-window: "03 09-10"
+      railway-blocked-window-reason: "db-drill may be running (09:43 UTC on the 3rd)"
+    # The promote App's credentials for the release, the evaluation key, the
+    # errors channel's webhook and RAILWAY_TOKEN, production's project
+    # token, which the pipeline passes to its stages.
+    secrets: inherit
