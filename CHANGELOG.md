@@ -1,3 +1,14 @@
+## [1.10.22](https://github.com/mini-app-polis/db-ops/compare/v1.10.21...v1.10.22) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump miniapppolis-common-utils to 9.27.1 ([25e9a1f](https://github.com/mini-app-polis/db-ops/commit/25e9a1f1402c31b476a9bb209d18ad517e404be9))
+* **deps:** bump miniapppolis-common-utils to 9.28.0 ([7287fb7](https://github.com/mini-app-polis/db-ops/commit/7287fb7e922489fc003b79e8546a70541843987d))
+* **deps:** bump miniapppolis-common-utils to 9.29.0 ([1cdc843](https://github.com/mini-app-polis/db-ops/commit/1cdc8439d0a8e16eafb9020c6634338981418d6e))
+* **deps:** bump the minor-and-patch group with 3 updates ([4f21613](https://github.com/mini-app-polis/db-ops/commit/4f21613a7dfca42177040aca7c4736fccd0cc1b9))
+* **deps:** update psycopg[binary] requirement ([8408eaa](https://github.com/mini-app-polis/db-ops/commit/8408eaa1f615980ce8f739dac1e9cc18b4e3cd63))
+
 ## [1.10.21](https://github.com/mini-app-polis/db-ops/compare/v1.10.20...v1.10.21) (2026-12-19)
 
 
